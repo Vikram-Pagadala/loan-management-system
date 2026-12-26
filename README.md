@@ -1,2 +1,85 @@
-# loan-management-system
-LoanPath — open-source loan management learning workspace with sample loan records, illustrative amortization, repayment scenarios, schedule tracking, reports and a guided tour. No lending, borrowing, applications or real payments.
+# LoanPath — Loan Management System
+
+![LoanPath logo](logo.svg)
+
+A static, local-only educational reference for exploring fixed-rate loan amortization and simulated repayment records. It uses sample loan examples and generic demo currency units (two decimal places), not real accounts. This is not a lender, loan calculator for decision-making, credit application, financial or legal advisor, or payment service.
+
+## Ten operational workflows
+
+| Workflow | Implemented action |
+|---|---|
+| Dashboard | View draft, active, completed, overdue and outstanding metrics |
+| Loan register | Browse or filter by current reference-date status |
+| Draft management | Create, edit, delete and activate a sample draft |
+| Repayment schedule | Inspect amortized installments and month-end-clamped due dates |
+| Simulated repayments | Record the next full installment and undo the most recent one |
+| Due and overdue | Find active scheduled installments unpaid on/before the reference date |
+| Payoff and balance | View principal paid, remaining installments and outstanding principal |
+| Rate and term scenarios | Compare two hypothetical schedules using the same principal |
+| CSV reports | Download selected or all synthetic schedule rows |
+| Activity history | Review local draft/simulation/repayment events |
+
+Secondary workflows: validate inputs, set an arbitrary reference date, restore browser-persisted records, and reset synthetic state.
+
+## Calculation conventions
+
+A loan's inputs are principal (1–1,000,000 demo units, up to two decimal places), illustrative nominal annual percentage rate (0–40%), monthly term (1–360), and an explicit first installment due date between 2000 and 2100. Values are example bounds, not lending criteria. No taxes, fees, penalties, insurance, changing rates or compounding outside this monthly model are included.
+
+For principal P in cents, monthly rate r = annual percentage / 1200, and n months:
+
+- For r > 0, the exact theoretical payment is P × r / [1 − (1+r)^(-n)].
+- At zero rate, it is P/n.
+- Each regular installment is rounded to the nearest cent, with monthly interest rounded separately from the opening integer-cent balance. Principal = payment − interest. The final installment adjusts to clear the remaining balance exactly.
+- For unusually small principals or very low terms/rounded principal increments, payments are constrained to reduce principal by at least one cent and may finish before the maximum term. The resulting actual schedule is displayed.
+- Monthly due dates anchor to the first due day and clamp to month end when a month is shorter (e.g., January 31 → February 28 → March 31).
+- A simulated repayment records only the entire next scheduled installment, not a partial amount. It may be dated earlier or later than its scheduled due date, but no extra interest or fees accrue by actual date. Dates cannot predate the previous simulated installment or exceed the selected reference date.
+- Principal balance and unpaid/overdue rows reflect recorded payments on or before the reference date. The schedule's final column shows the *scheduled* remaining principal after each hypothetical installment, independent of actual simulated receipt timing.
+- The scenario comparator calculates both schedules from the original principal, with no saved-state change. Payoff progress is a principal reduction ratio, not a real settlement quote.
+
+These deliberately simplified conventions cannot represent actual lender calculations or contractual obligations.
+
+## Guided walkthrough
+
+A first-visit tour explains the implemented workflows. Skip it, navigate back/next, close with Escape, or reopen using **Help / Tour**. Read [the project-specific workspace guide](GUIDE.md) for a complete practice sequence.
+
+## Run locally
+
+From the repository root:
+
+```sh
+python -m http.server 8000
+```
+
+Open http://localhost:8000/. No dependencies or build step. Example flow: select LN-001, inspect overdue installments and record the next installment using the reference date. Confirm the displayed principal falls. Try comparing an alternative rate and term, export CSV, or reset. Use an example draft to inspect calculation input validation. Browser storage may be unavailable in some contexts; then changes persist only in the current page.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  A["Static dashboard and forms"] --> B["UI controller"]
+  B --> C["Pure amortization and state model"]
+  C --> B
+  B --> D[("Browser local storage")]
+```
+
+The root entry point is `index.html`; `styles.css` is the visual layer, `app.js` handles rendering and storage, and `model.js` contains validation and calculations. `tests.test.js` checks formula reconciliation, zero rate, month-end dates, input validity, draft CRUD, simulated payment progression, as-of snapshots, CSV and persistence.
+
+## Develop and deploy
+
+Use Node.js 20+:
+
+```sh
+node --test tests.test.js guide.test.cjs
+node --check model.js
+node --check app.js
+```
+
+For GitHub Pages, set source to default branch root; files have relative URLs. GitHub Actions runs the model tests in the CI workflow.
+
+## Limitations and contributions
+
+LoanPath uses only sample examples. It does not implement real applications, payment processing, account connections, underwriting, authentication, server storage, legal terms or advice. Local storage is not encrypted and should contain only synthetic records. Activity history is an editable local snapshot, not an authoritative ledger. No international rate conventions or lender-specific rounding is claimed.
+
+Suggest features or share feedback through GitHub Discussions, and report actual bugs via Issues. Potential future educational enhancements include chart accessibility, tests covering browser interaction and additional scenario visualization; these are not implemented. See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
+
+MIT © 2026 Vikram Pagadala — see [LICENSE](LICENSE).
