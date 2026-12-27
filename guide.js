@@ -40,5 +40,5 @@
    },60);
  });
  dialog.addEventListener('close',()=>{remember();const focus=opener&&opener!==document.body&&opener.isConnected?opener:trigger;focus?.focus();});
- if(!seen())open();
+ if(!seen()){if(document.getElementById('workspace-shell')?.hidden&&typeof document.addEventListener==='function')document.addEventListener('workspace:enter',open,{once:true});else open();}
 })();

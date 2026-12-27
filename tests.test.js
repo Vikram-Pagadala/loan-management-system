@@ -56,3 +56,61 @@ test('overview chart values reconcile to selected-date portfolio and installment
  assert.equal(data.installments.reduce((n,r)=>n+r.overdue,0),lp.dashboard(s).overdue);
  const updated=lp.recordPayment(s,'LN-001','2026-12-26');assert.ok(lp.chartData(updated).principal[0].remaining<data.principal[0].remaining);
 });
+
+test('public workspace entry and sample slot rules',async()=>{
+ const M=await import('./workspace.mjs');
+ assert.equal(M.credentialsMatch(' Admin@loanpath.com ','Admin#3696','loanpath'),true);
+ assert.equal(M.credentialsMatch('admin@loanpath.com','wrong','loanpath'),false);
+ assert.equal(M.credentialsMatch('person@example.com','Admin#3696','loanpath'),false);
+ const topics=['First review','Second review','Third review'],now=new Date(2027,2,1,10),today=M.dayOffset(0,now);
+ const rows=M.seedReviews(topics,now);
+ assert.equal(today,'2027-03-01');assert.equal(rows.length,3);
+ assert.deepEqual(M.reviewCounts(rows,today),{upcoming:2,scheduled:2,completed:1,cancelled:0});
+ assert.equal(M.validDate('2027-02-29'),false);
+ const added=M.scheduleReview(rows,{topic:topics[0],date:'2027-03-05',time:'09:00',channel:'Online review'},topics,today);
+ assert.equal(added.length,4);assert.equal(rows.length,3);
+ assert.throws(()=>M.scheduleReview(added,{topic:topics[1],date:'2027-03-05',time:'09:00',channel:'Online review'},topics,today),/reserved/);
+ assert.throws(()=>M.scheduleReview(rows,{topic:topics[1],date:'2027-02-28',time:'09:00',channel:'Online review'},topics,today),/Choose/);
+ const cancelled=M.setReviewStatus(added,added[3].id,'Cancelled');
+ assert.equal(cancelled[3].status,'Cancelled');
+ assert.throws(()=>M.setReviewStatus(cancelled,added[3].id,'Completed'),/no longer/);
+ assert.deepEqual(M.restoreReviews(JSON.stringify(cancelled),topics,now),cancelled);
+ assert.deepEqual(M.restoreReviews('[{"id":1,"topic":"<script>"}]',topics,now),rows);
+});
+test('workspace form, sign-out, planner transitions, persistence and reset via DOM controls',async()=>{
+ const {initWorkspace}=await import('./workspace.mjs');
+ class El{
+   constructor(id=''){this.id=id;this.hidden=false;this.value='';this.children=[];this.dataset={};this.events={};this.textContent='';this.classList={toggle(){}};}
+   setAttribute(){} addEventListener(type,fn){this.events[type]=fn} focus(){} scrollIntoView(){} append(...children){this.children.push(...children)}
+   replaceChildren(...children){this.children=children;if(children[0]?.value)this.value=children[0].value}
+   fire(type){this.events[type]?.({preventDefault(){}})}
+ }
+ const ids=['access-home','workspace-shell','access-form','access-email','access-password','access-error','access-signout','main','review-topic','review-channel','review-time','review-date','review-status','review-counts','review-list','review-form','review-reset','review-planner','planner-link'];
+ const els=new Map(ids.map(id=>[id,new El(id)])),el=id=>els.get(id);
+ el('access-home').dataset={product:'loanpath',topics:'["A","B","C"]'};el('workspace-shell').hidden=true;
+ let eventCount=0;
+ const doc={getElementById:el,createElement:()=>new El(),querySelector:()=>null,dispatchEvent(){eventCount++;}};
+ const memory=()=>{const map=new Map();return {getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)};};
+ const win={localStorage:memory(),sessionStorage:memory(),location:{hash:''},addEventListener(){},confirm:()=>true,scrollTo(){},setTimeout(){}};
+ initWorkspace(doc,win);
+ assert.equal(el('workspace-shell').hidden,true);assert.equal(el('access-home').hidden,false);
+ el('access-email').value='admin@loanpath.com';el('access-password').value='Invalid';el('access-form').fire('submit');
+ assert.equal(el('workspace-shell').hidden,true);assert.match(el('access-error').textContent,/public workspace account/);
+ el('access-password').value='Admin#3696';el('access-form').fire('submit');
+ assert.equal(el('workspace-shell').hidden,false);assert.equal(el('access-home').hidden,true);assert.equal(el('access-password').value,'');assert.equal(eventCount,1);
+ assert.equal(win.sessionStorage.getItem('loanpath-public-access-v1'),'1');
+ assert.ok(el('review-list').children.length>=3);
+ el('review-form').fire('submit');
+ assert.equal(el('review-list').children.length,4);
+ assert.match(el('review-status').textContent,/No invitation sent/);
+ assert.equal(JSON.parse(win.localStorage.getItem('loanpath-reviews-v1')).length,4);
+ el('review-form').fire('submit');
+ assert.equal(el('review-list').children.length,4);assert.match(el('review-status').textContent,/already reserved/);
+ const scheduled=el('review-list').children.find(row=>row.children[1]);
+ scheduled.children[1].children[0].fire('click');
+ assert.match(el('review-status').textContent,/Completed local review/);
+ el('review-reset').fire('click');assert.equal(el('review-list').children.length,3);
+ el('access-signout').fire('click');
+ assert.equal(el('workspace-shell').hidden,true);assert.equal(el('access-home').hidden,false);assert.equal(win.sessionStorage.getItem('loanpath-public-access-v1'),null);
+ const stored=win.localStorage.getItem('loanpath-reviews-v1');assert.ok(stored);assert.doesNotMatch(stored,/Admin#3696|admin@/i);
+});

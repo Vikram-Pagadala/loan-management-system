@@ -83,3 +83,9 @@ LoanPath uses only sample examples. It does not implement real applications, pay
 Suggest features or share feedback through GitHub Discussions, and report actual bugs via Issues. Potential future educational enhancements include chart accessibility, tests covering browser interaction and additional scenario visualization; these are not implemented. See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
 
 MIT © 2026 Vikram Pagadala — see [LICENSE](LICENSE).
+
+## Public workspace access and review planner
+
+Open the project homepage and use the public sample account **admin@loanpath.com** / **Admin#3696**. This sign-in screen is a browser-only interface, not authorization or private storage. Do not enter real credentials, financial records, or personal information. Use Sign out to return to the homepage.
+
+On the dashboard, open **Review appointments & map** to plan a local review. Choose a topic, date, a half-hour time and online review or an illustrative desk; the workspace rejects a duplicate scheduled slot. Complete or cancel a review, inspect counts and restore example reviews. No real appointment or invitation is created. The map is schematic, not an operating branch or location service.

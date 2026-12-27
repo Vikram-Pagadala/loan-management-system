@@ -36,7 +36,7 @@ function charts(){
  data.installments.forEach(r=>chartRow(installments,r.id,r.overdue+r.due,r.remaining,(r.overdue+r.due)+' / '+r.remaining,'risk'));
  target.append(statuses,principal,installments);
 }
-function dashboard(){const s=lp.dashboard(state);$('metrics').replaceChildren(metric('Active examples',s.active,s.completed+' completed'),metric('Drafts',s.drafts,'Not simulated'),metric('Outstanding',value(s.balance),'Demo units'),metric('Overdue installments',s.overdue,'Across active examples'));charts();}
+function dashboard(){const s=lp.dashboard(state);$('metrics').replaceChildren(metric('Active examples',s.active,s.completed+' completed'),metric('Drafts',s.drafts,'Not simulated'),metric('Outstanding',value(s.balance),'Illustrative units'),metric('Overdue installments',s.overdue,'Across active examples'));charts();}
 function register(){
  const body=$('loans');body.replaceChildren();const filter=$('filter').value;
  const list=state.loans.filter(l=>!filter||lp.summary(l,state.asOf).status===filter);
