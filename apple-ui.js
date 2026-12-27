@@ -28,7 +28,7 @@ quickThemeToggle.addEventListener('click',()=>{const mode=document.documentEleme
 
 document.documentElement.classList.toggle('ui-rail',!!read('rail',false));document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!shell.hidden){e.preventDefault();command()}});
 const bottom=elm('nav','','ui-bottom');bottom.setAttribute('aria-label','Mobile workspace navigation');
-const tabEntries=entries.slice(0,3);tabEntries.forEach(e=>{let b=btn('',()=>go(e));b.append(elm('span',e.icon),document.createTextNode(e.label));e.mobile=b;bottom.append(b)});bottom.append(btn('⋯ More',command));shell.append(bottom);
+const tabEntries=entries.slice(0,3);tabEntries.forEach(e=>{let b=btn('',()=>go(e));const short={'Overview':'Home','Dashboard':'Home','Account register':'Accounts','Income & expenses':'Ledger','Loan register':'Loans','Draft management':'Drafts','Card register':'Cards','Credit cards':'Cards','Transactions':'Activity'};b.append(elm('span',e.icon),document.createTextNode(short[e.label]||e.label.split(' ')[0]));b.title=e.label;b.setAttribute('aria-label',e.label);e.mobile=b;bottom.append(b)});bottom.append(btn('⋯ More',command));shell.append(bottom);
 function syncNav(){tabEntries.forEach(e=>{if(e.el.getAttribute('aria-current')==='page'||(e.el.hash&&e.el.hash===location.hash))e.mobile.setAttribute('aria-current','page');else e.mobile.removeAttribute('aria-current')})}
 window.addEventListener('hashchange',syncNav);nav.addEventListener('click',()=>queueMicrotask(syncNav));syncNav();
 const csv=(rows)=>rows.map(row=>row.map(s=>'"'+( /^[=+\-@\t\r]/.test(String(s)) ? "'"+String(s) : String(s) ).replaceAll('"','""')+'"').join(',')).join('\r\n');
