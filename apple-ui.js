@@ -1,0 +1,63 @@
+(()=>{'use strict';
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const shell=$('#workspace-shell'), nav=$('#workspace-nav'), brand=$('#access-home')?.dataset.product||'workspace';
+if(!shell||!nav)return;
+const key=(suffix)=>brand+'-apple-ui-'+suffix;
+const read=(suffix,fallback)=>{try{return JSON.parse(localStorage.getItem(key(suffix)))??fallback}catch{return fallback}};
+const write=(suffix,val)=>{try{localStorage.setItem(key(suffix),JSON.stringify(val))}catch{}};
+const elm=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt)e.textContent=txt;if(cls)e.className=cls;return e};
+const btn=(txt,fn,cls)=>{const e=elm('button',txt,cls);e.type='button';e.addEventListener('click',fn);return e};
+const mq=matchMedia('(prefers-color-scheme: dark)');let pref=read('appearance','system');
+const theme=()=>{document.documentElement.dataset.theme=pref==='system'?(mq.matches?'dark':'light'):pref};
+theme();mq.addEventListener('change',theme);
+const controls=elm('div','','ui-actions'), bar=$('.header,.loan-header,.topbar',shell);if(!bar)return;
+const menu=elm('dialog','','ui-command');menu.setAttribute('aria-label','Workspace controls');document.body.append(menu);
+const entries=$$('a[href^="#"],button[data-view],button#planner-link',nav).map((el,i)=>({el,label:el.textContent.trim().replace(/^[^\p{L}\p{N}]+\s*/u,'').replace(/^\d+\s*/,'').trim(),icon:['▦','▤','◷','▧','☷','◷','✓','↻','◫'][i%9]}));
+entries.forEach(e=>{e.el.dataset.uiIcon=e.icon;e.el.setAttribute('aria-label',e.label);e.el.title=e.label});
+const close=()=>menu.close();const go=(e)=>{close();e.el.click();syncNav()};
+function open(title,build){menu.classList.remove('ui-sidepanel');menu.replaceChildren(elm('h2',title),btn('Close',close));build(menu);if(!menu.open)menu.showModal()}
+function command(){open('Search workflows',m=>{const input=elm('input');input.type='search';input.placeholder='Search workflow';input.setAttribute('aria-label','Search workflow');const list=elm('section');m.append(input,list);function render(){const q=input.value.toLowerCase().trim();list.replaceChildren();entries.filter(e=>e.label.toLowerCase().includes(q)).forEach(e=>list.append(btn(e.label,()=>go(e))));if(!list.children.length)list.append(elm('p','No matching workflows.'))}input.addEventListener('input',render);render();input.focus()})}
+function settings(){open('Workspace settings',m=>{m.append(elm('p','Preferences remain in this browser. Sample workspace only.'));const group=elm('section','','ui-choices');for(const [v,t] of [['light','Light'],['dark','Dark'],['system','System']]){let b=btn(t,()=>{pref=v;write('appearance',v);theme();settings()});b.setAttribute('aria-current',String(pref===v));group.append(b)}m.append(group,btn('Reset dashboard preferences',()=>{write('widgets',{});applyWidgets();close()}))})}
+function alerts(){open('Local workspace alerts',m=>{m.append(elm('p','No remote notifications. Review current due or overdue sample records in the workspace.'));entries.filter(e=>/due|reminder|bill|review|activity/i.test(e.label)).forEach(e=>m.append(btn(e.label,()=>go(e))))})}
+function profile(){open('Admin · Public sample workspace',m=>{m.append(elm('p','This is browser-local sample access, not a secure account.'),btn('Appearance and settings',settings),btn('Sign out',()=>{close();$('#access-signout')?.click()}))})}
+controls.append(btn('☰',()=>{document.documentElement.classList.toggle('ui-rail');write('rail',document.documentElement.classList.contains('ui-rail'))}),btn('Search ⌘K',command),btn('Alerts',alerts),btn('Admin',profile),btn('Appearance',settings));controls.firstChild.setAttribute('aria-label','Collapse or expand navigation');bar.append(controls);
+// Direct one-tap appearance control; System mode remains available in Settings.
+const quickThemeToggle=document.createElement('button');quickThemeToggle.type='button';quickThemeToggle.className='apple-quick-theme';quickThemeToggle.setAttribute('aria-label','Switch to dark mode');
+const syncQuickTheme=()=>{const dark=document.documentElement.dataset.theme==='dark';quickThemeToggle.textContent=dark?'☀ Light':'☾ Dark';quickThemeToggle.setAttribute('aria-label',dark?'Switch to light mode':'Switch to dark mode');quickThemeToggle.title=quickThemeToggle.getAttribute('aria-label')};
+quickThemeToggle.addEventListener('click',()=>{const mode=document.documentElement.dataset.theme==='dark'?'light':'dark';pref=mode;write('appearance',mode);theme();syncQuickTheme()});controls.append(quickThemeToggle);new MutationObserver(syncQuickTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-appearance']});syncQuickTheme();
+
+document.documentElement.classList.toggle('ui-rail',!!read('rail',false));document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!shell.hidden){e.preventDefault();command()}});
+const bottom=elm('nav','','ui-bottom');bottom.setAttribute('aria-label','Mobile workspace navigation');
+const tabEntries=entries.slice(0,3);tabEntries.forEach(e=>{let b=btn('',()=>go(e));b.append(elm('span',e.icon),document.createTextNode(e.label));e.mobile=b;bottom.append(b)});bottom.append(btn('⋯ More',command));shell.append(bottom);
+function syncNav(){tabEntries.forEach(e=>{if(e.el.getAttribute('aria-current')==='page'||(e.el.hash&&e.el.hash===location.hash))e.mobile.setAttribute('aria-current','page');else e.mobile.removeAttribute('aria-current')})}
+window.addEventListener('hashchange',syncNav);nav.addEventListener('click',()=>queueMicrotask(syncNav));syncNav();
+const csv=(rows)=>rows.map(row=>row.map(s=>'"'+( /^[=+\-@\t\r]/.test(String(s)) ? "'"+String(s) : String(s) ).replaceAll('"','""')+'"').join(',')).join('\r\n');
+const dl=(content,name,type)=>{const a=elm('a');const url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+const tableKeys=new Map();
+function enhanceTable(t){const old=tableKeys.get(t);if(old){const now=Array.from(t.tBodies[0]?.rows||[]);if(now.length===old.rows.length&&now.every(r=>old.rows.includes(r)))return;old.tools.remove();old.head.forEach((h,i)=>{h.textContent=old.labels[i];h.hidden=false;});tableKeys.delete(t)}const head=$$('thead th',t),body=$('tbody',t);if(!head.length||!body||head.some(h=>h.colSpan!==1))return;
+const rows=Array.from(body.rows);if(!rows.length||rows.some(r=>r.cells.length!==head.length))return;
+const labels=head.map(h=>h.textContent.trim());const wrap=t.parentElement;if(!wrap)return;
+wrap.classList.add('ui-table-container');t.classList.add('ui-cardtable');rows.forEach(r=>{Array.from(r.cells).forEach((c,i)=>c.dataset.label=labels[i]);let first=r.cells[0];if(!first.querySelector('.ui-record-detail')){const detail=btn('Details',()=>{open('Sample record details',m=>{m.classList.add('ui-sidepanel');const list=elm('dl');Array.from(r.cells).forEach((c,i)=>{if(/action/i.test(labels[i]))return;const dt=elm('dt',labels[i]),dd=elm('dd',c.dataset.uiRecordValue||c.textContent.trim());list.append(dt,dd)});m.append(list)});});detail.className='ui-record-detail';first.dataset.uiRecordValue=first.textContent.trim();first.append(detail)}});
+const tools=elm('div','','ui-tools'),input=elm('input');input.type='search';input.placeholder='Search visible records';input.setAttribute('aria-label','Search table records');
+const chooser=elm('details');chooser.append(elm('summary','Columns'));const check=elm('div');
+labels.forEach((l,i)=>{const lab=elm('label'),c=elm('input');c.type='checkbox';c.checked=true;c.addEventListener('change',()=>{head[i].hidden=!c.checked;rows.forEach(r=>r.cells[i].hidden=!c.checked)});lab.append(c,document.createTextNode(l));check.append(lab)});chooser.append(check);
+let page=0,order=rows.slice(),size=10,ascending=true,last=-1;const pageLabel=elm('span','','ui-page');
+const prev=btn('Previous',()=>{page--;apply()}),next=btn('Next',()=>{page++;apply()});
+let filtered=[];function apply(){const q=input.value.toLowerCase();filtered=order.filter(r=>r.textContent.toLowerCase().includes(q));page=Math.max(0,Math.min(page,Math.max(0,Math.ceil(filtered.length/size)-1)));rows.forEach(r=>r.hidden=true);filtered.slice(page*size,page*size+size).forEach(r=>r.hidden=false);pageLabel.textContent=filtered.length?((page*size+1)+'–'+Math.min((page+1)*size,filtered.length)+' of '+filtered.length):'No matching records';prev.disabled=page===0;next.disabled=(page+1)*size>=filtered.length}
+head.forEach((h,i)=>{if(/action/i.test(labels[i]))return;const sort=btn(labels[i]+' ↕',()=>{ascending=last===i?!ascending:true;last=i;head.forEach(x=>x.removeAttribute('aria-sort'));h.setAttribute('aria-sort',ascending?'ascending':'descending');order.sort((a,b)=>a.cells[i].textContent.localeCompare(b.cells[i].textContent,undefined,{numeric:true})*(ascending?1:-1));order.forEach(r=>body.append(r));page=0;apply()});h.replaceChildren(sort)});
+const exportBtn=btn('CSV',()=>dl(csv([labels,...filtered.map(r=>Array.from(r.cells,c=>c.dataset.uiRecordValue||c.textContent.trim()))]),brand+'-visible-records.csv','text/csv;charset=utf-8'));
+tools.append(input,chooser,exportBtn,prev,pageLabel,next);wrap.insertBefore(tools,t);tableKeys.set(t,{tools,rows,head,labels});input.addEventListener('input',()=>{page=0;apply()});apply();
+}
+const widgets=new Map();function getPrefs(){return read('widgets',{})}function applyWidgets(){const prefs=getPrefs();for(const [card,info] of widgets){if(!card.isConnected){widgets.delete(card);continue}const p=prefs[info.title]||{};card.style.order=p.order??0;info.content.forEach(n=>n.hidden=!!p.hidden);info.hide.textContent=p.hidden?'Show widget':'Hide widget'}}
+function enhanceChart(card){if(widgets.has(card))return;const title=$('h2,h3',card)?.textContent.trim();if(!title)return;const data=$$('.chart-row,.insight-row',card);if(!data.length)return;const content=Array.from(card.children).filter(n=>!n.matches('h2,h3'));const tools=elm('div','','ui-widget-tools');
+let getRows=()=>data.map(r=>{const spans=Array.from(r.querySelectorAll('span,strong,b')).filter(n=>n.textContent.trim());return spans.length?[spans[0].textContent.trim(),spans.at(-1).textContent.trim()]:[r.textContent.trim(),'']});
+let hide=btn('Hide widget',()=>{const p=getPrefs();p[title]={...p[title],hidden:!p[title]?.hidden};write('widgets',p);applyWidgets()});
+const reorder=dir=>{const p=getPrefs();p[title]={...p[title],order:(p[title]?.order||0)+dir};write('widgets',p);applyWidgets()};
+function png(){const rs=getRows();const c=elm('canvas');c.width=900;c.height=100+rs.length*50;const cx=c.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,c.width,c.height);cx.fillStyle='#1d1d1f';cx.font='bold 25px sans-serif';cx.fillText(title,20,42);cx.font='17px sans-serif';rs.forEach((r,i)=>{cx.fillText(r[0],25,88+i*50);cx.fillText(r[1],650,88+i*50);const bar=data[i]?.querySelector('i[style],span[style]');if(bar){const pct=parseFloat(bar.style.width);if(Number.isFinite(pct)){cx.fillStyle='#0071e3';cx.fillRect(25,99+i*50,Math.max(0,Math.min(100,pct))*5,9);cx.fillStyle='#1d1d1f'}}});const a=elm('a');a.href=c.toDataURL('image/png');a.download=brand+'-chart.png';a.click()}
+tools.append(hide,btn('↑',()=>reorder(-1)),btn('↓',()=>reorder(1)),btn('PNG',png),btn('CSV',()=>dl(csv([['Category','Value'],...getRows()]),brand+'-chart.csv','text/csv;charset=utf-8')));card.append(tools);widgets.set(card,{title,content,hide});
+data.forEach((r,i)=>{r.tabIndex=0;r.classList.add('ui-chart-target');r.setAttribute('role','button');const pair=getRows()[i];r.title=pair.join(': ');const detail=()=>open(title,m=>{m.append(elm('p',pair.join(' · ')),elemLinks())});r.addEventListener('click',detail);r.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();detail()}})});applyWidgets();
+}
+function elemLinks(){const group=elm('section');entries.filter(e=>/reports|ledger|transactions|schedule|statement/i.test(e.label)).forEach(e=>group.append(btn(e.label,()=>go(e))));return group}
+let pending=false;function scan(){pending=false;for(const [t,o] of tableKeys){if(!t.isConnected){o.tools.remove();tableKeys.delete(t)}};$$('table',shell).forEach(enhanceTable);$$('.insight-card,.panel',shell).filter(x=>x.querySelector('.chart-row,.insight-row')).forEach(enhanceChart);syncNav()}
+let observer=new MutationObserver(m=>{if(pending)return;const relevant=m.some(x=>Array.from(x.addedNodes).some(n=>n.nodeType===1&&(n.matches?.('tr,table,.insight-card,.panel')||n.querySelector?.('table,.insight-card,.panel'))));if(relevant){pending=true;requestAnimationFrame(scan)}});observer.observe(shell,{childList:true,subtree:true});scan();
+})();
