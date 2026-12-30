@@ -6,7 +6,7 @@ const value=cents=>(cents/100).toLocaleString('en-US',{minimumFractionDigits:2,m
 function node(tag,text,cls){const n=document.createElement(tag);if(text!==undefined&&text!==null)n.textContent=text;if(cls)n.className=cls;return n;}
 function opts(select,choices){select.replaceChildren(...choices.map(([v,l])=>{const o=node('option',l);o.value=v;return o;}));}
 function msg(text,error=false){$('status').textContent=text;$('status').className='notice'+(error?' error':'');}
-function update(next,text){state=next;let stored=true;try{localStorage.setItem(key,JSON.stringify(state));}catch(_){stored=false;}render();msg(text+(stored?'':' Changes are held in this page only.'));}
+function update(next,text){state=next;let stored=true;try{localStorage.setItem(key,JSON.stringify(state));}catch(_){stored=false;}render();msg(text+(stored?'':' Changes are held in this page only.'));globalThis.PortfolioMotion?.feedback($('status'),stored?'success':'info');}
 function empty(body,columns,text){const row=node('tr'),cell=node('td',text);cell.colSpan=columns;row.append(cell);body.append(row);}
 function metric(title,number,detail){const c=node('article',null,'metric');c.append(node('span',title),node('strong',number),node('small',detail));return c;}
 function badge(st){const td=node('td');td.append(node('span',st,'status '+st.toLowerCase().replace(' ','-')));return td;}

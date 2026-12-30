@@ -2,7 +2,7 @@ const CHANNELS = Object.freeze(['Online review', 'Review desk A', 'Review desk B
 const TIMES = Object.freeze(['09:00','09:30','10:00','10:30','11:00','11:30','13:00','13:30','14:00','14:30','15:00','15:30','16:00','16:30']);
 const STATUSES = Object.freeze(['Scheduled','Completed','Cancelled']);
 export function credentialsMatch(email,password,product){
-  return typeof email==='string' && email.trim().toLowerCase() === 'admin@'+product.toLowerCase()+'.com' && password==='Admin#3696';
+  return typeof email==='string' && email.trim().toLowerCase() === 'admin@'+product.toLowerCase()+'.com' && password==='Admin#9999';
 }
 export function dayOffset(days=0,now=new Date()){
   const date = new Date(now.getFullYear(),now.getMonth(),now.getDate()+days,12);

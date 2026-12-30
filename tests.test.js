@@ -59,9 +59,10 @@ test('overview chart values reconcile to selected-date portfolio and installment
 
 test('public workspace entry and sample slot rules',async()=>{
  const M=await import('./workspace.mjs');
- assert.equal(M.credentialsMatch(' Admin@loanpath.com ','Admin#3696','loanpath'),true);
+ assert.equal(M.credentialsMatch(' Admin@loanpath.com ','Admin#9999','loanpath'),true);
+ assert.equal(M.credentialsMatch('admin@loanpath.com','Admin#3696','loanpath'),false);
  assert.equal(M.credentialsMatch('admin@loanpath.com','wrong','loanpath'),false);
- assert.equal(M.credentialsMatch('person@example.com','Admin#3696','loanpath'),false);
+ assert.equal(M.credentialsMatch('person@example.com','Admin#9999','loanpath'),false);
  const topics=['First review','Second review','Third review'],now=new Date(2027,2,1,10),today=M.dayOffset(0,now);
  const rows=M.seedReviews(topics,now);
  assert.equal(today,'2027-03-01');assert.equal(rows.length,3);
@@ -96,7 +97,7 @@ test('workspace form, sign-out, planner transitions, persistence and reset via D
  assert.equal(el('workspace-shell').hidden,true);assert.equal(el('access-home').hidden,false);
  el('access-email').value='admin@loanpath.com';el('access-password').value='Invalid';el('access-form').fire('submit');
  assert.equal(el('workspace-shell').hidden,true);assert.match(el('access-error').textContent,/public workspace account/);
- el('access-password').value='Admin#3696';el('access-form').fire('submit');
+ el('access-password').value='Admin#9999';el('access-form').fire('submit');
  assert.equal(el('workspace-shell').hidden,false);assert.equal(el('access-home').hidden,true);assert.equal(el('access-password').value,'');assert.equal(eventCount,1);
  assert.equal(win.sessionStorage.getItem('loanpath-public-access-v1'),'1');
  assert.ok(el('review-list').children.length>=3);
@@ -112,5 +113,5 @@ test('workspace form, sign-out, planner transitions, persistence and reset via D
  el('review-reset').fire('click');assert.equal(el('review-list').children.length,3);
  el('access-signout').fire('click');
  assert.equal(el('workspace-shell').hidden,true);assert.equal(el('access-home').hidden,false);assert.equal(win.sessionStorage.getItem('loanpath-public-access-v1'),null);
- const stored=win.localStorage.getItem('loanpath-reviews-v1');assert.ok(stored);assert.doesNotMatch(stored,/Admin#3696|admin@/i);
+ const stored=win.localStorage.getItem('loanpath-reviews-v1');assert.ok(stored);assert.doesNotMatch(stored,/Admin#9999|admin@/i);
 });
