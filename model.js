@@ -92,10 +92,11 @@
   };
  }
  function compare(loan,rate,months){const baseline=summary({...loan,paid:[]},loan.firstDue),scenario=summary({...loan,annualRate:Number(rate),termMonths:Number(months),paid:[]},loan.firstDue);return{baseline,scenario,baselineFirst:schedule(loan)[0].payment,scenarioFirst:schedule({...loan,annualRate:Number(rate),termMonths:Number(months)})[0].payment};}
- function csv(state,onlyId=''){
-   const cell=v=>'"'+String(v).replace(/"/g,'""')+'"';
-   const rows=state.loans.filter(l=>!onlyId||onlyId===l.id).flatMap(l=>paymentRows(l,state.asOf).map(r=>[l.id,l.type,state.asOf,r.number,r.due,r.status,(r.payment/100).toFixed(2),(r.principal/100).toFixed(2),(r.interest/100).toFixed(2),(r.balance/100).toFixed(2),r.paidDate,'INR']));
+ function reportRows(state,onlyId='',from='',to=''){if((from&&!date(from))||(to&&!date(to))||(from&&to&&from>to))throw new Error('Choose valid report dates: From must not be after To.');return state.loans.filter(l=>!onlyId||onlyId===l.id).flatMap(l=>paymentRows(l,state.asOf).filter(r=>(!from||r.due>=from)&&(!to||r.due<=to)).map(r=>({...r,id:l.id,type:l.type})));}
+ function csv(state,onlyId='',from='',to=''){
+   const cell=v=>{let s=String(v);if(typeof v==='string'&&(/^[\s]*[=+\-@]/.test(s)||/^[\t\r\n]/.test(s)))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+   const rows=reportRows(state,onlyId,from,to).map(r=>[r.id,r.type,state.asOf,r.number,r.due,r.status,(r.payment/100).toFixed(2),(r.principal/100).toFixed(2),(r.interest/100).toFixed(2),(r.balance/100).toFixed(2),r.paidDate,'INR']);
    return [['Loan ID','Example type','Reference date','Installment','Due date','Status','Payment (demo units)','Principal (demo units)','Interest (demo units)','Scheduled balance (demo units)','Simulated payment date','Currency'],...rows].map(r=>r.map(cell).join(',')).join('\r\n')+'\r\n';
  }
- return{money,chartData,loanTypes:[...loanTypes],seed,restore,validate,params,createDraft,editDraft,removeDraft,startSimulation,recordPayment,undoPayment,asOf,paymentRows,schedule,summary,dashboard,compare,csv,get,dueDate,moneyToCents};
+ return{money,reportRows,chartData,loanTypes:[...loanTypes],seed,restore,validate,params,createDraft,editDraft,removeDraft,startSimulation,recordPayment,undoPayment,asOf,paymentRows,schedule,summary,dashboard,compare,csv,get,dueDate,moneyToCents};
 });

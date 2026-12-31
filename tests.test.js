@@ -124,3 +124,7 @@ test('workspace form, sign-out, planner transitions, persistence and reset via D
 });
 
 test("INR formatting is Indian grouped and exact to paise",()=>{assert.equal(lp.money(12345678),"₹1,23,456.78");assert.equal(lp.money(1),"₹0.01");assert.match(lp.csv(lp.seed()),/Currency/);assert.match(lp.csv(lp.seed()),/INR/);});
+
+test("inclusive schedule dates preserve CSV amounts and scope",()=>{const s=lp.seed(),rows=lp.reportRows(s,'LN-001'),first=rows[0].due,exact=lp.reportRows(s,'LN-001',first,first);assert.ok(exact.length>0);assert.ok(exact.every(r=>r.due===first&&r.id==='LN-001'));const csv=lp.csv(s,'LN-001',first,first);assert.equal(csv.trim().split(/\r?\n/).length,exact.length+1);assert.ok(csv.includes((exact[0].payment/100).toFixed(2)));assert.equal(lp.reportRows(s,'','1999-01-01','1999-01-01').length,0);assert.throws(()=>lp.reportRows(s,'','2026-12-31','2026-01-01'));assert.throws(()=>lp.reportRows(s,'','2026-02-30',''));});
+
+test("native print is scoped to report markup",()=>{const fs=require('node:fs');const css=fs.readFileSync('apple-ui.css','utf8'),html=fs.readFileSync('index.html','utf8'),app=fs.readFileSync('app.js','utf8');assert.match(css,/body\.report-printing>\*:not\(\.report-print-root\)/);assert.match(css,/@media print/);assert.match(html,/id="report-print"/);assert.match(app,/window\.print\(\)/);assert.match(app,/preview\.innerHTML/);assert.match(app,/afterprint/);});

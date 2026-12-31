@@ -112,3 +112,8 @@ Short press feedback, disclosure transitions and success/error feedback use one 
 
 
 All sample monetary amounts use Indian rupees (INR, ₹) and paise. Existing synthetic numeric values are retained; this is a presentation change, not an exchange-rate conversion. Legacy internal keys ending in `cents` or `Cents` store integer paise and remain compatible. CSV's legacy demo-unit headers retain compatibility; the Currency column explicitly identifies INR.
+
+
+### Filter and export reports
+
+In Reports & exports choose All schedules or Selected schedule, and choose From date and/or To date to filter by installment due date, inclusively. The reference date still determines each installment status. The preview displays the matching record count and totals. **Download filtered CSV** exports only those rows, retaining INR and paise metadata where applicable. Choose **Print / Save as PDF** to open your browser's print dialog for the report title, range, totals and matching rows; select Save as PDF yourself if available. No data leaves this browser. Empty date filters are open-ended; reversed or invalid dates prevent exports until corrected. On phones and tablets the date inputs wrap and report tables scroll inside their report panel.
