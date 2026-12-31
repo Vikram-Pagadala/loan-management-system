@@ -77,3 +77,18 @@
 
 #workspace-menu{display:none;background:#fff;color:var(--accent,var(--teal2,#434782));border:1px solid currentColor;border-radius:8px;padding:9px 13px;font-weight:700;min-height:44px;margin:0}
 @media(max-width:768px){#workspace-menu{display:inline-flex;align-items:center;justify-content:center}#workspace-shell #workspace-nav[data-menu-open="false"]{display:none!important}#workspace-shell #workspace-nav[data-menu-open="true"]{margin-top:8px}#workspace-shell .sidebar .profile{display:none}#workspace-shell .sidebar #workspace-menu{width:100%}#workspace-shell .sidebar .sidefooter{padding:6px 0;font-size:11px}#workspace-shell .sidebar .sidefooter p{display:none}#workspace-shell .workflows{margin-top:10px}}
+
+/* Shared sample account: a self-contained, accessible login shortcut. */
+#access-home .access-card .public-account{display:grid;gap:8px;margin:20px 0 0;padding:14px 12px 16px;background:var(--ui-surface,var(--paper,#fff));color:var(--ui-text,var(--ink));border:1px solid var(--ui-line,var(--ws-line));border-radius:14px;min-width:0;overflow-wrap:anywhere}
+#access-home .public-account strong{font-size:15px;color:var(--ui-text,var(--ink))}
+#access-home .public-account code{display:block;margin:0;color:var(--ui-text,var(--ink));font-size:13px;user-select:all}
+#access-home .public-account #access-fill{display:flex;justify-content:center;align-items:center;width:100%;min-height:44px;margin:8px 0 0;background:transparent;color:var(--ui-text,var(--ink));border:1px solid var(--ui-line,var(--ws-line));border-radius:11px;font-weight:700;cursor:pointer}
+#access-home .public-account #access-fill:hover{background:var(--ui-soft,var(--bg))}
+#access-home .access-card .access-note{margin:12px 0 0}
+#access-home .access-card form button[type=submit]{min-height:44px;width:100%;border-radius:11px;font-weight:700}
+#access-home .access-password-field{display:grid;gap:6px}
+#access-home .access-password-row{display:flex;align-items:stretch;gap:6px;min-width:0}
+#access-home .access-password-row input{flex:1 1 0;min-width:0;width:100%;font-size:16px;padding:11px;border-radius:10px}
+#access-home .access-password-row #access-reveal{flex:0 0 auto;min-height:44px;width:auto;max-width:48%;padding:8px 10px;background:transparent;color:var(--ui-text,var(--ink));font-size:13px;font-weight:650;white-space:normal;border:1px solid var(--ui-line,var(--ws-line));border-radius:10px}
+#access-home .access-password-row #access-reveal:hover{background:var(--ui-soft,var(--bg))}
+#access-home .public-account #access-fill-status{font-size:13px;margin:0;color:var(--ui-text,var(--ink))}

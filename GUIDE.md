@@ -21,7 +21,7 @@ The sample workspace and history are local to this browser. Export files are cre
 
 ## Public workspace access and review planner
 
-Open the project homepage and use the public sample account **admin@loanpath.com** / **Admin#9999**. This sign-in screen is a browser-only interface, not authorization or private storage. Do not enter real credentials, financial records, or personal information. Use Sign out to return to the homepage.
+Open the project homepage, then click **Fill account details** to populate the shared sample account **admin@loanpath.com** / **Admin#9999**. Select **Open sample workspace →** to enter (filling does not sign in). This sign-in screen is a browser-only interface, not authorization or private storage. Do not enter real credentials, financial records, or personal information. Use Sign out to return to the homepage.
 
 On the dashboard, open **Review appointments & map** to plan a local review. Choose a topic, date, a half-hour time and online review or an illustrative desk; the workspace rejects a duplicate scheduled slot. Complete or cancel a review, inspect counts and restore example reviews. No real appointment or invitation is created. The map is schematic, not an operating branch or location service.
 

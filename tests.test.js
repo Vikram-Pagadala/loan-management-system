@@ -86,7 +86,7 @@ test('workspace form, sign-out, planner transitions, persistence and reset via D
    replaceChildren(...children){this.children=children;if(children[0]?.value)this.value=children[0].value}
    fire(type){this.events[type]?.({preventDefault(){}})}
  }
- const ids=['access-home','workspace-shell','access-form','access-email','access-password','access-error','access-signout','main','review-topic','review-channel','review-time','review-date','review-status','review-counts','review-list','review-form','review-reset','review-planner','planner-link'];
+ const ids=['access-home','workspace-shell','access-form','access-fill','access-reveal','access-fill-status','access-email','access-password','access-error','access-signout','main','review-topic','review-channel','review-time','review-date','review-status','review-counts','review-list','review-form','review-reset','review-planner','planner-link'];
  const els=new Map(ids.map(id=>[id,new El(id)])),el=id=>els.get(id);
  el('access-home').dataset={product:'loanpath',topics:'["A","B","C"]'};el('workspace-shell').hidden=true;
  let eventCount=0;
@@ -95,6 +95,13 @@ test('workspace form, sign-out, planner transitions, persistence and reset via D
  const win={localStorage:memory(),sessionStorage:memory(),location:{hash:''},addEventListener(){},confirm:()=>true,scrollTo(){},setTimeout(){}};
  initWorkspace(doc,win);
  assert.equal(el('workspace-shell').hidden,true);assert.equal(el('access-home').hidden,false);
+ assert.equal(el('access-password').type,'password');el('access-reveal').fire('click');assert.equal(el('access-password').type,'text');assert.equal(el('access-reveal').textContent,'Hide password');el('access-reveal').fire('click');assert.equal(el('access-password').type,'password');
+ el('access-error').textContent='Previous validation message';
+ el('access-fill').fire('click');
+ assert.equal(el('access-email').value,'admin@loanpath.com');assert.equal(el('access-password').value,'Admin#9999');
+ assert.equal(el('access-error').textContent,'');assert.equal(el('access-fill-status').hidden,false);assert.equal(el('access-fill-status').textContent,'Sample account details filled.');assert.equal(el('workspace-shell').hidden,true);
+ el('access-email').fire('input');assert.equal(el('access-fill-status').hidden,true);
+ assert.equal(win.sessionStorage.getItem('loanpath-public-access-v1'),null);assert.equal(eventCount,0);
  el('access-email').value='admin@loanpath.com';el('access-password').value='Invalid';el('access-form').fire('submit');
  assert.equal(el('workspace-shell').hidden,true);assert.match(el('access-error').textContent,/public workspace account/);
  el('access-password').value='Admin#9999';el('access-form').fire('submit');

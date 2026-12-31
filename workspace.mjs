@@ -65,18 +65,35 @@ export function initWorkspace(doc=document, win=window){
     if(notifyTour){doc.dispatchEvent(new Event('workspace:enter'));if(!doc.querySelector('dialog[open]'))$('main').focus({preventScroll:true});}
   }
   if(loggedIn){enter(false);doc.dispatchEvent(new Event('workspace:enter'));}
+  const clearFillNotice=()=>{ const status=$('access-fill-status');status.hidden=true;status.textContent='';globalThis.PortfolioMotion?.reset(status); };
+  const setReveal=(visible)=>{
+    $('access-password').type=visible?'text':'password';
+    $('access-reveal').textContent=visible?'Hide password':'Show password';
+    $('access-reveal').setAttribute('aria-pressed',String(visible));
+  };
+  setReveal(false);
+  $('access-reveal').addEventListener('click',()=>setReveal($('access-password').type==='password'));
+  $('access-email').addEventListener('input',clearFillNotice);
+  $('access-password').addEventListener('input',clearFillNotice);
+  $('access-fill').addEventListener('click',()=>{
+    $('access-email').value='admin@'+product.toLowerCase()+'.com';
+    $('access-password').value='Admin#9999';
+    $('access-error').textContent='';
+    const status=$('access-fill-status');status.hidden=false;status.textContent='Sample account details filled.';
+    globalThis.PortfolioMotion?.feedback(status,'success');
+  });
   $('access-form').addEventListener('submit',event=>{
     event.preventDefault();
     if(!credentialsMatch($('access-email').value,$('access-password').value,product)){
       $('access-error').textContent='Use the public workspace account shown below.';return;
     }
-    $('access-error').textContent='';$('access-password').value='';
+    $('access-error').textContent='';$('access-password').value='';setReveal(false);clearFillNotice();
     try{win.sessionStorage.setItem(sessionKey,'1')}catch{}
     enter(true);
   });
   $('access-signout').addEventListener('click',()=>{
     loggedIn=false;try{win.sessionStorage.removeItem(sessionKey)}catch{}
-    shell.hidden=true;home.hidden=false;$('access-password').value='';$('access-email').focus();win.scrollTo(0,0);
+    shell.hidden=true;home.hidden=false;$('access-password').value='';setReveal(false);clearFillNotice();$('access-email').focus();win.scrollTo(0,0);
   });
   const options=(el,values)=>{el.replaceChildren(...values.map(v=>{const o=doc.createElement('option');o.value=v;o.textContent=v;return o;}));};
   options($('review-topic'),topics);options($('review-channel'),CHANNELS);options($('review-time'),TIMES);
