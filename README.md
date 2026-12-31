@@ -2,7 +2,7 @@
 
 ![LoanPath logo](logo.svg)
 
-A static, local-only educational reference for exploring fixed-rate loan amortization and simulated repayment records. It uses sample loan examples and generic demo currency units (two decimal places), not real accounts. This is not a lender, loan calculator for decision-making, credit application, financial or legal advisor, or payment service.
+A static, local-only educational reference for exploring fixed-rate loan amortization and simulated repayment records. It uses sample loan examples and Indian rupees (INR) (two decimal places), not real accounts. This is not a lender, loan calculator for decision-making, credit application, financial or legal advisor, or payment service.
 
 ## Ten operational workflows
 
@@ -23,14 +23,14 @@ Secondary workflows: validate inputs, set an arbitrary reference date, restore b
 
 ## Calculation conventions
 
-A loan's inputs are principal (1–1,000,000 demo units, up to two decimal places), illustrative nominal annual percentage rate (0–40%), monthly term (1–360), and an explicit first installment due date between 2000 and 2100. Values are example bounds, not lending criteria. No taxes, fees, penalties, insurance, changing rates or compounding outside this monthly model are included.
+A loan's inputs are principal (₹1–₹10,00,000, up to two decimal places), illustrative nominal annual percentage rate (0–40%), monthly term (1–360), and an explicit first installment due date between 2000 and 2100. Values are example bounds, not lending criteria. No taxes, fees, penalties, insurance, changing rates or compounding outside this monthly model are included.
 
-For principal P in cents, monthly rate r = annual percentage / 1200, and n months:
+For principal P in paise, monthly rate r = annual percentage / 1200, and n months:
 
 - For r > 0, the exact theoretical payment is P × r / [1 − (1+r)^(-n)].
 - At zero rate, it is P/n.
-- Each regular installment is rounded to the nearest cent, with monthly interest rounded separately from the opening integer-cent balance. Principal = payment − interest. The final installment adjusts to clear the remaining balance exactly.
-- For unusually small principals or very low terms/rounded principal increments, payments are constrained to reduce principal by at least one cent and may finish before the maximum term. The resulting actual schedule is displayed.
+- Each regular installment is rounded to the nearest paisa, with monthly interest rounded separately from the opening integer-paise balance. Principal = payment − interest. The final installment adjusts to clear the remaining balance exactly.
+- For unusually small principals or very low terms/rounded principal increments, payments are constrained to reduce principal by at least one paisa and may finish before the maximum term. The resulting actual schedule is displayed.
 - Monthly due dates anchor to the first due day and clamp to month end when a month is shorter (e.g., January 31 → February 28 → March 31).
 - A simulated repayment records only the entire next scheduled installment, not a partial amount. It may be dated earlier or later than its scheduled due date, but no extra interest or fees accrue by actual date. Dates cannot predate the previous simulated installment or exceed the selected reference date.
 - Principal balance and unpaid/overdue rows reflect recorded payments on or before the reference date. The schedule's final column shows the *scheduled* remaining principal after each hypothetical installment, independent of actual simulated receipt timing.
@@ -109,3 +109,6 @@ The workforce area is browser-local and separate from other record models, inclu
 ## Interaction and accessibility
 
 Short press feedback, disclosure transitions and success/error feedback use one motion language in light and dark mode. Successful record changes use a small check reveal; informational and failed actions remain distinct. Reduced-motion preferences disable these effects. Native scrolling and keyboard workflows are preserved. No new library or backend is required.
+
+
+All sample monetary amounts use Indian rupees (INR, ₹) and paise. Existing synthetic numeric values are retained; this is a presentation change, not an exchange-rate conversion. Legacy internal keys ending in `cents` or `Cents` store integer paise and remain compatible. CSV's legacy demo-unit headers retain compatibility; the Currency column explicitly identifies INR.

@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id),lp=window.LoanPath,key='loanpath-demo-v1';
 let raw=null;try{raw=localStorage.getItem(key);}catch(_){}
 let state=lp.restore(raw),selected='',editing='';
-const value=cents=>(cents/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const value=lp.money;
 function node(tag,text,cls){const n=document.createElement(tag);if(text!==undefined&&text!==null)n.textContent=text;if(cls)n.className=cls;return n;}
 function opts(select,choices){select.replaceChildren(...choices.map(([v,l])=>{const o=node('option',l);o.value=v;return o;}));}
 function msg(text,error=false){$('status').textContent=text;$('status').className='notice'+(error?' error':'');}
@@ -36,7 +36,7 @@ function charts(){
  data.installments.forEach(r=>chartRow(installments,r.id,r.overdue+r.due,r.remaining,(r.overdue+r.due)+' / '+r.remaining,'risk'));
  target.append(statuses,principal,installments);
 }
-function dashboard(){const s=lp.dashboard(state);$('metrics').replaceChildren(metric('Active examples',s.active,s.completed+' completed'),metric('Drafts',s.drafts,'Not simulated'),metric('Outstanding',value(s.balance),'Illustrative units'),metric('Overdue installments',s.overdue,'Across active examples'));charts();}
+function dashboard(){const s=lp.dashboard(state);$('metrics').replaceChildren(metric('Active examples',s.active,s.completed+' completed'),metric('Drafts',s.drafts,'Not simulated'),metric('Outstanding',value(s.balance),'Illustrative INR'),metric('Overdue installments',s.overdue,'Across active examples'));charts();}
 function register(){
  const body=$('loans');body.replaceChildren();const filter=$('filter').value;
  const list=state.loans.filter(l=>!filter||lp.summary(l,state.asOf).status===filter);
@@ -63,12 +63,12 @@ function selectedDetails(){
  $('payment-form').querySelector('button').disabled=!l||l.status!=='Active'||l.paid.length>=lp.schedule(l).length||l.paid.some(p=>p.date>state.asOf);
  $('scenario-form').querySelector('button').disabled=!l;$('export-selected').disabled=!l;
  if(!l){$('next-payment').textContent='Choose an example.';empty(schedule,6,'No record selected.');empty(history,3,'No repayments.');return;}
- $('loan-summary').append(metric('Illustrative balance',value(s.balance),'Demo units as of selected date'),metric('Paid to date',value(s.paidAmount),'Includes scheduled interest'),metric('Remaining installments',s.remaining,'Of '+s.total),metric('Projected interest',value(s.totalInterest),'Entire hypothetical schedule'));
+ $('loan-summary').append(metric('Illustrative balance',value(s.balance),'INR as of selected date'),metric('Paid to date',value(s.paidAmount),'Includes scheduled interest'),metric('Remaining installments',s.remaining,'Of '+s.total),metric('Projected interest',value(s.totalInterest),'Entire hypothetical schedule'));
  const block=node('div',null,'progress-area'),bar=node('progress');bar.max=l.principalCents;bar.value=s.principalPaid;bar.setAttribute('aria-label','Principal repayment progress');block.append(node('span','Principal progress: '+Math.round(100*s.principalPaid/l.principalCents)+'% · '+s.status),bar);$('progress-area').append(block);
  lp.paymentRows(l,state.asOf).forEach(r=>{const row=node('tr');row.append(node('td',r.number+' · '+r.due),node('td',value(r.payment)),node('td',value(r.interest)),node('td',value(r.principal)),node('td',value(r.balance)),badge(r.status));schedule.append(row);});
  if(!l.paid.length)empty(history,3,'No installments recorded.');else l.paid.forEach(p=>{const row=node('tr');row.append(node('td','#'+p.number),node('td',p.date+(p.date>state.asOf?' (future reference date)':'')),node('td',value(lp.schedule(l)[p.number-1].payment)));history.append(row);});
  const future=l.paid.some(p=>p.date>state.asOf);
- $('next-payment').textContent=l.status==='Draft'?'Start the example simulation first.':future?'Advance the reference date to the latest recorded repayment before adding another.':s.remaining?'Next scheduled installment: '+value(s.nextPayment)+' demo units.':'All installments have been recorded.';
+ $('next-payment').textContent=l.status==='Draft'?'Start the example simulation first.':future?'Advance the reference date to the latest recorded repayment before adding another.':s.remaining?'Next scheduled installment: '+value(s.nextPayment)+'.':'All installments have been recorded.';
  $('scenario-rate').value=l.annualRate;$('scenario-term').value=l.termMonths;
 }
 function dueList(){
@@ -77,7 +77,7 @@ function dueList(){
  if(!list.length){empty(body,4,'No unpaid installments due on this date.');return;}
  list.forEach(r=>{const row=node('tr');row.append(node('td',r.id+' / #'+r.number),node('td',r.due),node('td',value(r.payment)),badge(r.status));body.append(row);});
 }
-function activity(){const target=$('history');target.replaceChildren();if(!state.history.length){empty(target,4,'No new activity yet.');return;}[...state.history].reverse().forEach(h=>{const row=node('tr');row.append(node('td',h.at),node('td',h.loanId),node('td',h.kind),node('td',h.detail));target.append(row);});}
+function activity(){const target=$('history');target.replaceChildren();if(!state.history.length){empty(target,4,'No new activity yet.');return;}[...state.history].reverse().forEach(h=>{const row=node('tr');row.append(node('td',h.at),node('td',h.loanId),node('td',h.kind),node('td',h.detail.replace(/(\d+\.\d{2}) demo units/g,(_,amount)=>value(Math.round(Number(amount)*100)))));target.append(row);});}
 function render(){ $('as-of').value=state.asOf;dashboard();register();const el=$('selected');opts(el,state.loans.map(l=>[l.id,l.id+' — '+l.type]));if(!lp.get(state,selected))selected=state.loans[0]?.id||'';el.value=selected;el.disabled=!selected;selectedDetails();dueList();activity();}
 opts($('type'),lp.loanTypes.map(t=>[t,t]));clearDraft();
 $('draft-form').addEventListener('submit',e=>{e.preventDefault();const input={type:$('type').value,principal:$('principal').value,annualRate:$('rate').value,termMonths:$('term').value,firstDue:$('first-due').value};try{const mode=editing,next=mode?lp.editDraft(state,mode,input):lp.createDraft(state,input);selected=mode||next.loans.at(-1).id;clearDraft();update(next,mode?'Draft updated.':'Example draft created.');}catch(err){msg(err.message,true);}});

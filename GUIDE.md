@@ -12,7 +12,7 @@ Dashboard visuals report the current sample loan status mix, principal progress,
 
 1. **Orient yourself in the dashboard.** Review draft and active examples, outstanding principal and overdue installments. Use the reference date to explore changes to scheduled status.
 2. **Create and manage an example.** Open the draft form, select a sample purpose, and enter principal, illustrative rate, term and first due date. Create a draft, then edit or delete it in the register.
-3. **Inspect the installment schedule.** Open an example from the register or select an ID in Balance and payoff progress. Review the integer-cent amortization schedule with payment, interest, principal and scheduled balance.
+3. **Inspect the installment schedule.** Open an example from the register or select an ID in Balance and payoff progress. Review the integer-paise amortization schedule with payment, interest, principal and scheduled balance.
 4. **Try a simulated repayment.** Select an active example (or start a draft simulation), choose a suitable sample date and record the next installment. Review the changed balance or undo the latest entry. No actual payment occurs.
 5. **Review overdue items and compare scenarios.** Review unpaid installments due on or before the reference date. Then open the rate and term comparison and calculate an alternative schedule without changing your saved record.
 6. **Export and review activity.** Download a selected or full sample schedule CSV; inspect recorded changes and reset local sample data if desired.
@@ -39,3 +39,6 @@ Open the sample workspace and choose **Staff & payroll** near the top of the wor
 4. **Payroll:** choose a date range and calculate illustrative gross pay from scheduled minutes and the current sample hourly rate, rounded per employee. This is not attendance verification, statutory payroll, a payslip, a shared HR database, or an actual payment.
 
 The workforce area is browser-local and separate from other record models, including existing staff or payroll records. Use fictional labels and amounts; do not enter real employee information. Reset only workforce sample records from the staff workspace. For a dedicated payroll workflow, explore [PayLedger](https://vikram-pagadala.github.io/payroll-management-system/). Send feature ideas through this project's GitHub Discussions.
+
+
+All sample monetary amounts use Indian rupees (INR, ₹) and paise. Existing synthetic numeric values are retained; this is a presentation change, not an exchange-rate conversion. Legacy internal keys ending in `cents` or `Cents` store integer paise and remain compatible.

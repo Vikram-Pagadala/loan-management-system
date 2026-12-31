@@ -122,3 +122,5 @@ test('workspace form, sign-out, planner transitions, persistence and reset via D
  assert.equal(el('workspace-shell').hidden,true);assert.equal(el('access-home').hidden,false);assert.equal(win.sessionStorage.getItem('loanpath-public-access-v1'),null);
  const stored=win.localStorage.getItem('loanpath-reviews-v1');assert.ok(stored);assert.doesNotMatch(stored,/Admin#9999|admin@/i);
 });
+
+test("INR formatting is Indian grouped and exact to paise",()=>{assert.equal(lp.money(12345678),"₹1,23,456.78");assert.equal(lp.money(1),"₹0.01");assert.match(lp.csv(lp.seed()),/Currency/);assert.match(lp.csv(lp.seed()),/INR/);});

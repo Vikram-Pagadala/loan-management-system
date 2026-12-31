@@ -3,6 +3,7 @@
 })(typeof globalThis!=='undefined'?globalThis:this,function(){
  'use strict';
  const loanTypes=['Education example','Equipment example','Vehicle example','Home improvement example'];
+ const money=minor=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'}).format(minor/100);
  const clone=x=>JSON.parse(JSON.stringify(x));
  function date(s){if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;const d=new Date(s+'T00:00:00Z');return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===s;}
  function timestamp(s){return typeof s==='string'&&/^\d{4}-\d{2}-\d{2}T/.test(s)&&!Number.isNaN(Date.parse(s))&&new Date(s).toISOString()===s;}
@@ -15,7 +16,7 @@
    target.setUTCDate(Math.min(day,end.getUTCDate()));return target.toISOString().slice(0,10);
  }
  function validateParams(p){
-   if(!p||!loanTypes.includes(p.type)||!Number.isInteger(p.principalCents)||p.principalCents<100||p.principalCents>100000000||!Number.isFinite(p.annualRate)||p.annualRate<0||p.annualRate>40||!Number.isInteger(p.termMonths)||p.termMonths<1||p.termMonths>360||!date(p.firstDue)||p.firstDue<'2000-01-01'||p.firstDue>'2100-01-01')throw new Error('Choose example type, principal 1–1,000,000 units, rate 0–40%, term 1–360 months and a valid first due date (2000–2100).');
+   if(!p||!loanTypes.includes(p.type)||!Number.isInteger(p.principalCents)||p.principalCents<100||p.principalCents>100000000||!Number.isFinite(p.annualRate)||p.annualRate<0||p.annualRate>40||!Number.isInteger(p.termMonths)||p.termMonths<1||p.termMonths>360||!date(p.firstDue)||p.firstDue<'2000-01-01'||p.firstDue>'2100-01-01')throw new Error('Choose example type, principal ₹1–₹10,00,000, rate 0–40%, term 1–360 months and a valid first due date (2000–2100).');
    return p;
  }
  function schedule(params){
@@ -66,7 +67,7 @@
    const s=clone(state),l=get(s,id);if(!l||l.status!=='Active')throw new Error('Activate the draft before adding repayments.');
    if(!date(day)||day>s.asOf||(l.paid.length&&day<l.paid.at(-1).date))throw new Error('Use a valid date not after the reference date or before the previous installment.');
    const item=schedule(l)[l.paid.length];if(!item)throw new Error('All scheduled installments are already recorded.');
-   l.paid.push({number:item.number,date:day});return event(s,id,'Repayment recorded','Installment '+item.number+'; '+(item.payment/100).toFixed(2)+' demo units; date '+day);
+   l.paid.push({number:item.number,date:day});return event(s,id,'Repayment recorded','Installment '+item.number+'; '+money(item.payment)+'; date '+day);
  }
  function undoPayment(state,id){
    const s=clone(state),l=get(s,id);if(!l||l.status!=='Active'||!l.paid.length)throw new Error('No recorded installment to undo.');
@@ -93,8 +94,8 @@
  function compare(loan,rate,months){const baseline=summary({...loan,paid:[]},loan.firstDue),scenario=summary({...loan,annualRate:Number(rate),termMonths:Number(months),paid:[]},loan.firstDue);return{baseline,scenario,baselineFirst:schedule(loan)[0].payment,scenarioFirst:schedule({...loan,annualRate:Number(rate),termMonths:Number(months)})[0].payment};}
  function csv(state,onlyId=''){
    const cell=v=>'"'+String(v).replace(/"/g,'""')+'"';
-   const rows=state.loans.filter(l=>!onlyId||onlyId===l.id).flatMap(l=>paymentRows(l,state.asOf).map(r=>[l.id,l.type,state.asOf,r.number,r.due,r.status,(r.payment/100).toFixed(2),(r.principal/100).toFixed(2),(r.interest/100).toFixed(2),(r.balance/100).toFixed(2),r.paidDate]));
-   return [['Loan ID','Example type','Reference date','Installment','Due date','Status','Payment (demo units)','Principal (demo units)','Interest (demo units)','Scheduled balance (demo units)','Simulated payment date'],...rows].map(r=>r.map(cell).join(',')).join('\r\n')+'\r\n';
+   const rows=state.loans.filter(l=>!onlyId||onlyId===l.id).flatMap(l=>paymentRows(l,state.asOf).map(r=>[l.id,l.type,state.asOf,r.number,r.due,r.status,(r.payment/100).toFixed(2),(r.principal/100).toFixed(2),(r.interest/100).toFixed(2),(r.balance/100).toFixed(2),r.paidDate,'INR']));
+   return [['Loan ID','Example type','Reference date','Installment','Due date','Status','Payment (demo units)','Principal (demo units)','Interest (demo units)','Scheduled balance (demo units)','Simulated payment date','Currency'],...rows].map(r=>r.map(cell).join(',')).join('\r\n')+'\r\n';
  }
- return{chartData,loanTypes:[...loanTypes],seed,restore,validate,params,createDraft,editDraft,removeDraft,startSimulation,recordPayment,undoPayment,asOf,paymentRows,schedule,summary,dashboard,compare,csv,get,dueDate,moneyToCents};
+ return{money,chartData,loanTypes:[...loanTypes],seed,restore,validate,params,createDraft,editDraft,removeDraft,startSimulation,recordPayment,undoPayment,asOf,paymentRows,schedule,summary,dashboard,compare,csv,get,dueDate,moneyToCents};
 });
