@@ -7,9 +7,9 @@ const read=(suffix,fallback)=>{try{return JSON.parse(localStorage.getItem(key(su
 const write=(suffix,val)=>{try{localStorage.setItem(key(suffix),JSON.stringify(val))}catch{}};
 const elm=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt)e.textContent=txt;if(cls)e.className=cls;return e};
 const btn=(txt,fn,cls)=>{const e=elm('button',txt,cls);e.type='button';e.addEventListener('click',fn);return e};
-const mq=matchMedia('(prefers-color-scheme: dark)');let pref=read('appearance','system');
-const theme=()=>{document.documentElement.dataset.theme=pref==='system'?(mq.matches?'dark':'light'):pref};
-theme();mq.addEventListener('change',theme);
+const mq=matchMedia('(prefers-color-scheme: dark)');let pref=read('appearance','system');const accessAppearance=$('#access-appearance');
+const theme=()=>{document.documentElement.dataset.theme=pref==='system'?(mq.matches?'dark':'light'):pref;if(accessAppearance)accessAppearance.value=pref};
+theme();mq.addEventListener('change',theme);accessAppearance?.addEventListener('change',()=>{if(['system','light','dark'].includes(accessAppearance.value)){pref=accessAppearance.value;write('appearance',pref);theme()}});
 const controls=elm('div','','ui-actions'), bar=$('.header,.loan-header,.topbar',shell);if(!bar)return;
 const menu=elm('dialog','','ui-command');menu.setAttribute('aria-label','Workspace controls');document.body.append(menu);
 const entries=$$('a[href^="#"],button[data-view],button#planner-link',nav).map((el,i)=>({el,label:el.textContent.trim().replace(/^[^\p{L}\p{N}]+\s*/u,'').replace(/^\d+\s*/,'').trim(),icon:['▦','▤','◷','▧','☷','◷','✓','↻','◫'][i%9]}));
