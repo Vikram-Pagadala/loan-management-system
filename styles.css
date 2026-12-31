@@ -92,3 +92,9 @@
 #access-home .access-password-row #access-reveal{flex:0 0 auto;min-height:44px;width:auto;max-width:48%;padding:8px 10px;background:transparent;color:var(--ui-text,var(--ink));font-size:13px;font-weight:650;white-space:normal;border:1px solid var(--ui-line,var(--ws-line));border-radius:10px}
 #access-home .access-password-row #access-reveal:hover{background:var(--ui-soft,var(--bg))}
 #access-home .public-account #access-fill-status{font-size:13px;margin:0;color:var(--ui-text,var(--ink))}
+
+/* Login contrast in both themes; the existing error message stays perceptible. */
+#access-home .access-features span{background:var(--ui-soft,var(--bg));color:var(--ui-text,var(--ink));border-color:var(--ui-line,var(--ws-line))}
+#access-home .access-card #access-error{color:#9a2e22!important}
+:root[data-theme="dark"] #access-home .access-card #access-error{color:#ffb4ab!important}
+#access-home .access-card #access-error:empty{display:none}
